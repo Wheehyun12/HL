@@ -2,6 +2,23 @@
 
 건국대학교 스마트운행체공학과 노휘현입니다. 1/5 스케일 차량의 **카메라 인지**를 맡아 주행 영상에서 학습 프레임을 선별하고, 객체를 라벨링한 뒤 YOLO 모델을 학습했습니다.
 
+## 직접 실행해 볼 수 있는 코드
+
+| 단계 | Python 코드 |
+|---|---|
+| 데이터 선별과 통합 | [라벨 검증, 중복 처리, 시간 순서에 따른 분할](perception/prepare_integrated_yolo_dataset.py) |
+| 종료지점 라벨 검수 | [LED 판독 불가 장면과 색상 오류 처리](perception/curate_endpoint.py) |
+| YOLO 보충학습 | [학습 설정과 실행기](perception/train.py) |
+| 모델 평가 | [클래스별 정밀도, 재현율, mAP 계산](perception/evaluate_integrated_yolo.py) |
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest -v
+python -m perception.train --weights weights/base.pt --data datasets/integrated/data.yaml --dry-run
+```
+
+[실행 방법과 입력 형식](docs/run.md) · [합성 데이터 테스트](test_perception.py)
+
 ## 어떤 문제를 풀었나
 
 차량이 종료지점에 접근하면 전광판의 위치와 각 차로 위 신호의 의미를 함께 알아야 합니다. 전광판 전체를 하나의 상자로 표시하면 내부 화살표의 위치와 색을 구별할 수 없습니다. 그래서 주행 객체를 찾는 통합 모델과 개별 표시를 읽는 종료지점 모델에 서로 다른 라벨을 사용했습니다.
@@ -23,4 +40,6 @@
 
 [데이터 검수와 후속 평가 계획](docs/perception.md)
 
-이 저장소는 개인 기여를 설명하는 문서입니다. 팀 소스코드, 원본 주행 자료, 학습 가중치와 내부 평가 수치는 공개하지 않습니다.
+## 코드 출처와 공개 범위
+
+제가 맡은 인지 작업의 구현에 GPT를 활용했습니다. 데이터 준비와 평가 스크립트는 프로젝트 작업본에서 분리해 개인 경로와 검수 대상 식별자를 제거했습니다. 종료지점 검수 목록은 외부 파일에서 읽도록 바꿨습니다. 학습 실행기는 당시 사용한 보충학습 명령을 Python으로 옮겼으며, 합성 데이터 테스트는 공개본에 추가했습니다. 팀 전체 소스코드, 원본 주행 자료, 학습 가중치와 내부 평가 수치는 공개하지 않습니다.
